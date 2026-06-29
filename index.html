@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>调酒商业模拟 - 队伍提交</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: linear-gradient(135deg, #1a0a2e 0%, #2d1b4e 50%, #1a0a2e 100%); color: #e8d5f5; min-height: 100vh; padding: 16px; }
+.container { max-width: 420px; margin: 0 auto; }
+h1 { text-align: center; font-size: 22px; margin-bottom: 4px; background: linear-gradient(90deg, #f6d365, #fda085); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.subtitle { text-align: center; font-size: 13px; color: #a88bc4; margin-bottom: 20px; }
+.card { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 20px; margin-bottom: 16px; }
+.card-title { font-size: 15px; font-weight: 600; color: #f6d365; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+.field { margin-bottom: 14px; }
+.field label { display: block; font-size: 13px; color: #c4a8e0; margin-bottom: 5px; font-weight: 500; }
+.field input, .field textarea, .field select { width: 100%; padding: 10px 12px; border: 1px solid rgba(255,255,255,0.15); border-radius: 10px; background: rgba(255,255,255,0.08); color: #fff; font-size: 15px; outline: none; transition: border 0.2s; }
+.field input:focus, .field textarea:focus { border-color: #f6d365; }
+.field textarea { height: 70px; resize: none; }
+.field .hint { font-size: 11px; color: #8a6aaa; margin-top: 3px; }
+.blend-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.blend-row .wine-name { width: 70px; font-size: 13px; color: #c4a8e0; flex-shrink: 0; }
+.blend-row input { flex: 1; padding: 10px; border: 1px solid rgba(255,255,255,0.15); border-radius: 10px; background: rgba(255,255,255,0.08); color: #fff; font-size: 15px; text-align: center; outline: none; }
+.blend-row .unit { font-size: 12px; color: #8a6aaa; }
+.price-chain { background: rgba(246,211,101,0.08); border: 1px solid rgba(246,211,101,0.2); border-radius: 10px; padding: 12px; margin-top: 10px; }
+.price-chain .row { display: flex; justify-content: space-between; align-items: center; font-size: 13px; padding: 3px 0; }
+.price-chain .row .val { color: #f6d365; font-weight: 600; }
+.score-preview { background: rgba(101,200,246,0.08); border: 1px solid rgba(101,200,246,0.2); border-radius: 10px; padding: 12px; margin-top: 12px; }
+.score-preview .row { display: flex; justify-content: space-between; font-size: 13px; padding: 2px 0; }
+.score-preview .row .val { color: #65c8f6; font-weight: 600; }
+.total-ml { text-align: center; font-size: 14px; color: #fda085; margin: 8px 0; font-weight: 600; }
+.btn { width: 100%; padding: 14px; border: none; border-radius: 12px; font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+.btn-primary { background: linear-gradient(135deg, #f6d365, #fda085); color: #1a0a2e; }
+.btn-primary:active { transform: scale(0.98); opacity: 0.9; }
+.btn-secondary { background: rgba(255,255,255,0.1); color: #e8d5f5; border: 1px solid rgba(255,255,255,0.15); margin-top: 10px; }
+.result-card { display: none; background: rgba(255,255,255,0.1); border: 1px solid rgba(246,211,101,0.3); border-radius: 16px; padding: 20px; margin-top: 16px; }
+.result-card h3 { color: #f6d365; font-size: 16px; margin-bottom: 12px; text-align: center; }
+.result-content { background: rgba(0,0,0,0.3); border-radius: 10px; padding: 14px; font-size: 13px; line-height: 1.8; white-space: pre-wrap; color: #e8d5f5; word-break: break-all; }
+.copy-hint { text-align: center; font-size: 12px; color: #a88bc4; margin-top: 10px; }
+.toast { position: fixed; top: 50%; left: 50%; transform: translate(-50%,-50%); background: rgba(0,0,0,0.85); color: #fff; padding: 12px 24px; border-radius: 10px; font-size: 14px; display: none; z-index: 999; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>🍷 调酒商业模拟</h1>
+  <p class="subtitle">队伍决策提交</p>
+
+  <!-- 基本信息 -->
+  <div class="card">
+    <div class="card-title">📋 队伍信息</div>
+    <div class="field">
+      <label>队名</label>
+      <input type="text" id="teamName" placeholder="例：微醺少年">
+    </div>
+    <div class="field">
+      <label>酒款名称</label>
+      <input type="text" id="wineName" placeholder="例：暮光交响曲">
+    </div>
+    <div class="field">
+      <label>轮次</label>
+      <select id="round">
+        <option value="1">第 1 轮</option>
+        <option value="2">第 2 轮</option>
+        <option value="3">第 3 轮</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- 基酒配比 -->
+  <div class="card">
+    <div class="card-title">🧪 基酒配比</div>
+    <div class="blend-row">
+      <span class="wine-name">赤霞珠</span>
+      <input type="number" id="cabernet" placeholder="0" min="0" max="500" oninput="calcPreview()">
+      <span class="unit">ml</span>
+    </div>
+    <div class="blend-row">
+      <span class="wine-name">马瑟兰</span>
+      <input type="number" id="marselan" placeholder="0" min="0" max="500" oninput="calcPreview()">
+      <span class="unit">ml</span>
+    </div>
+    <div class="blend-row">
+      <span class="wine-name">西拉</span>
+      <input type="number" id="syrah" placeholder="0" min="0" max="500" oninput="calcPreview()">
+      <span class="unit">ml</span>
+    </div>
+    <div class="total-ml" id="totalMl">总用量：0 ml</div>
+    <div class="price-chain">
+      <div class="row"><span>基酒成本</span><span class="val" id="baseCost">0.00 元</span></div>
+      <div class="row"><span>出厂价（成本÷0.4）</span><span class="val" id="exPrice">0.00 元</span></div>
+      <div class="row"><span>建议零售价（出厂价×3）</span><span class="val" id="retailPrice">0.00 元</span></div>
+    </div>
+  </div>
+
+  <!-- 定价 -->
+  <div class="card">
+    <div class="card-title">💰 定价决策</div>
+    <div class="field">
+      <label>你的定价（元/瓶）</label>
+      <input type="number" id="myPrice" placeholder="输入你的定价" min="0" step="0.1" oninput="calcPreview()">
+      <div class="hint">建议零售价：<span id="suggestPrice">0.00</span> 元，偏离越大风险越高</div>
+    </div>
+  </div>
+
+  <!-- 品牌 -->
+  <div class="card">
+    <div class="card-title">🎨 品牌定位</div>
+    <div class="field">
+      <label>一句话定位</label>
+      <input type="text" id="positioning" placeholder="例：年轻人的第一瓶混酿红酒">
+    </div>
+    <div class="field">
+      <label>品牌故事 / 酒标描述</label>
+      <textarea id="brandStory" placeholder="简短描述你的品牌理念和酒标设计思路"></textarea>
+    </div>
+    <div class="field">
+      <label>风险创新自评（0-10分）</label>
+      <input type="number" id="riskScore" placeholder="0-10" min="0" max="10">
+      <div class="hint">创新度 + 风险承担的综合自评</div>
+    </div>
+    <div class="field">
+      <label>定价自评（0-10分）</label>
+      <input type="number" id="priceScore" placeholder="0-10" min="0" max="10">
+      <div class="hint">你对定价合理性的自信程度</div>
+    </div>
+  </div>
+
+  <!-- 提交 -->
+  <button class="btn btn-primary" onclick="submitForm()">✅ 提交决策</button>
+  <button class="btn btn-secondary" onclick="resetForm()">🔄 重新填写</button>
+
+  <!-- 结果 -->
+  <div class="result-card" id="resultCard">
+    <h3>📋 决策摘要</h3>
+    <div class="result-content" id="resultContent"></div>
+    <p class="copy-hint">点击上方内容可全选复制，发给庄主</p>
+    <button class="btn btn-primary" style="margin-top:12px" onclick="copyResult()">📋 复制全文</button>
+  </div>
+</div>
+
+<div class="toast" id="toast">已复制到剪贴板</div>
+
+<script>
+const PRICES = { cabernet: 3, marselan: 7, syrah: 4.8 };
+
+function calcPreview() {
+  const c = +document.getElementById('cabernet').value || 0;
+  const m = +document.getElementById('marselan').value || 0;
+  const s = +document.getElementById('syrah').value || 0;
+  const total = c + m + s;
+  const cost = c/100*PRICES.cabernet + m/100*PRICES.marselan + s/100*PRICES.syrah;
+  const exPrice = cost / 0.4;
+  const retail = exPrice * 3;
+
+  document.getElementById('totalMl').textContent = `总用量：${total} ml`;
+  document.getElementById('baseCost').textContent = cost.toFixed(2) + ' 元';
+  document.getElementById('exPrice').textContent = exPrice.toFixed(2) + ' 元';
+  document.getElementById('retailPrice').textContent = retail.toFixed(2) + ' 元';
+  document.getElementById('suggestPrice').textContent = retail.toFixed(2);
+}
+
+function submitForm() {
+  const team = document.getElementById('teamName').value.trim();
+  const wine = document.getElementById('wineName').value.trim();
+  if (!team || !wine) { alert('请填写队名和酒款名称'); return; }
+
+  const c = +document.getElementById('cabernet').value || 0;
+  const m = +document.getElementById('marselan').value || 0;
+  const s = +document.getElementById('syrah').value || 0;
+  const total = c + m + s;
+  if (total === 0) { alert('请至少填写一种基酒用量'); return; }
+
+  const cost = c/100*PRICES.cabernet + m/100*PRICES.marselan + s/100*PRICES.syrah;
+  const exPrice = cost / 0.4;
+  const retail = exPrice * 3;
+  const myPrice = +document.getElementById('myPrice').value || 0;
+  const round = document.getElementById('round').value;
+  const pos = document.getElementById('positioning').value.trim();
+  const story = document.getElementById('brandStory').value.trim();
+  const risk = document.getElementById('riskScore').value;
+  const priceS = document.getElementById('priceScore').value;
+
+  const text = `【第${round}轮提交】
+队名：${team}
+酒名：${wine}
+
+📐 配方
+赤霞珠：${c} ml
+马瑟兰：${m} ml
+西拉：${s} ml
+总用量：${total} ml
+
+💰 定价
+基酒成本：${cost.toFixed(2)} 元
+出厂价：${exPrice.toFixed(2)} 元
+建议零售价：${retail.toFixed(2)} 元
+我的定价：${myPrice} 元/瓶
+偏离度：${myPrice > 0 ? ((myPrice - retail) / retail * 100).toFixed(1) + '%' : '未定价'}
+
+🎨 品牌
+定位：${pos || '未填写'}
+故事：${story || '未填写'}
+
+📊 自评
+风险创新分：${risk || '未填'}/10
+定价分：${priceS || '未填'}/10`;
+
+  document.getElementById('resultContent').textContent = text;
+  document.getElementById('resultCard').style.display = 'block';
+  document.getElementById('resultCard').scrollIntoView({ behavior: 'smooth' });
+}
+
+function copyResult() {
+  const text = document.getElementById('resultContent').textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    const t = document.getElementById('toast');
+    t.style.display = 'block';
+    setTimeout(() => t.style.display = 'none', 1500);
+  }).catch(() => {
+    // fallback
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    const t = document.getElementById('toast');
+    t.style.display = 'block';
+    setTimeout(() => t.style.display = 'none', 1500);
+  });
+}
+
+function resetForm() {
+  document.querySelectorAll('input[type="text"], input[type="number"], textarea').forEach(el => el.value = '');
+  document.getElementById('resultCard').style.display = 'none';
+  calcPreview();
+}
+</script>
+</body>
+</html>
